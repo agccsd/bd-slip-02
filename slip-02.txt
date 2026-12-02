@@ -1,0 +1,59 @@
+==================================================
+SLIP 2 - BIG DATA
+==================================================
+
+1. Write Hadoop shell commands to do the following:
+a. Create a new directory called data in HDFS.
+hdfs dfs -mkdir /data
+
+b. Upload a file called sample.txt from the local file system to the data directory in HDFS.
+hdfs dfs -put sample.txt /data
+
+c. Copy the sample.txt file to a new file called sample_copy.txt in the same directory.
+hdfs dfs -cp /data/sample.txt /data/sample_copy.txt
+
+d. List the contents of the directory in HDFS.
+hdfs dfs -ls /data
+
+
+2. Consider the Movie Data set. Write a Map Reduce program to find number of ratings per rating value.
+from mrjob.job import MRJob
+
+class MRRatingCount(MRJob):
+    def mapper(self, _, line):
+        userId, movieId, rating, timestamp = line.split('\t')
+        yield rating, 1
+
+    def reducer(self, rating, count):
+        yield rating, sum(count)
+
+if __name__ == '__main__':
+    MRRatingCount.run()
+
+
+3. Solve the following using HIVE. Write HQL queries for the following:
+1. Create a database with the name "Udetails".
+CREATE DATABASE Udetails;
+
+2. Use the above created Database.
+USE Udetails;
+
+3. Create a table UserData with the fields (uid, name, age, gender, occupation, zipcode) where fields are terminated by ",".
+CREATE TABLE UserData(uid INT, name STRING, age INT, gender STRING, occupation STRING, zipcode STRING)
+ROW FORMAT DELIMITED FIELDS TERMINATED BY ',';
+
+4. Load data from local storage in the path '/home/abc/data/UData.txt' in the above table.
+LOAD DATA LOCAL INPATH '/home/abc/data/UData.txt' INTO TABLE UserData;
+
+5. Find average age of all females.
+SELECT AVG(age) FROM UserData WHERE gender = 'F';
+
+6. Find number of users who are "IT Professionals".
+SELECT COUNT(*) FROM UserData WHERE occupation = 'IT Professionals';
+
+-- Sample UData.txt:
+-- 1,Rahul,22,Male,Student,411001
+-- 2,Priya,23,Female,IT Professional,411002
+-- 3,Amit,22,Male,Student,411003
+-- 4,Neha,24,Female,IT Professional,411004
+-- 5,Sneha,23,Female,Student,411005
